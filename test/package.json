@@ -1,0 +1,14 @@
+{
+  "name": "adhan-alert-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone simulation harness — runs app logic with a mocked Homey (no homey SDK)",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node run-tests.js"
+  },
+  "dependencies": {
+    "adhan-extended": "*",
+    "hijri-date": "^0.2.2"
+  }
+}

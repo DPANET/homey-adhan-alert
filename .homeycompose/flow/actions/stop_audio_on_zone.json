@@ -1,0 +1,13 @@
+{
+  "id": "stop_audio_on_zone",
+  "title": { "en": "Stop audio on Zone" },
+  "titleFormatted": { "en": "Stop audio on [[zone]]" },
+  "args": [
+    {
+      "name": "zone",
+      "type": "autocomplete",
+      "title": { "en": "Zone" },
+      "placeholder": { "en": "Search zones…" }
+    }
+  ]
+}

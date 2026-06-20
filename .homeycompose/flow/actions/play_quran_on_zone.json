@@ -1,0 +1,27 @@
+{
+  "id": "play_quran_on_zone",
+  "title": { "en": "Play Quran on Zone" },
+  "titleFormatted": { "en": "Play surah [[surahNumber]] by [[reciter]] on [[zone]]" },
+  "args": [
+    {
+      "name": "zone",
+      "type": "autocomplete",
+      "title": { "en": "Zone" },
+      "placeholder": { "en": "Search zones…" }
+    },
+    {
+      "name": "surahNumber",
+      "type": "number",
+      "title": { "en": "Surah number (1–114)" },
+      "placeholder": { "en": "1" },
+      "min": 1,
+      "max": 114
+    },
+    {
+      "name": "reciter",
+      "type": "autocomplete",
+      "title": { "en": "Reciter" },
+      "placeholder": { "en": "Search reciters…" }
+    }
+  ]
+}

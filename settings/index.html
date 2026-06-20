@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adhan Alert</title>
+  <script src="/homey.js" data-origin="settings"></script>
+  <style>
+    :root {
+      --blue:       #2563EB;
+      --blue-dk:    #1D4ED8;
+      --blue-lt:    #EFF6FF;
+      --blue-ring:  rgba(37,99,235,.14);
+      --text:       #0F172A;
+      --text2:      #475569;
+      --text3:      #94A3B8;
+      --bg:         #F8FAFC;
+      --card:       #ffffff;
+      --border:     #E2E8F0;
+      --border2:    #CBD5E1;
+      --danger:     #DC2626;
+      --danger-lt:  #FEE2E2;
+      --danger-txt: #991B1B;
+      --success-lt: #DCFCE7;
+      --success-txt:#166534;
+      --radius:     12px;
+      --radius-sm:  8px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:         #0F172A;
+        --card:       #1E293B;
+        --border:     #334155;
+        --border2:    #475569;
+        --text:       #F1F5F9;
+        --text2:      #94A3B8;
+        --text3:      #64748B;
+        --blue-lt:    #1e3a5f;
+        --danger-lt:  #7f1d1d;
+        --danger-txt: #fca5a5;
+        --success-lt: #14532d;
+        --success-txt:#86efac;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container { max-width: 540px; margin: 0 auto; padding: 16px 16px 32px; }
+    h1 { font-size: 19px; font-weight: 700; margin-bottom: 16px; }
+    h2 { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+
+    /* ── Scrollable tab bar with arrows ── */
+    .tabs-outer {
+      display: flex;
+      align-items: stretch;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .tab-arrow {
+      width: 30px;
+      flex-shrink: 0;
+      border: none;
+      background: var(--card);
+      color: var(--text2);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: -2px;
+    }
+    .tab-arrow:hover { color: var(--blue); }
+    .tabs-wrap {
+      flex: 1;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs-wrap::-webkit-scrollbar { display: none; }
+    .tabs { display: flex; min-width: max-content; }
+    .tab-btn {
+      padding: 11px 15px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text3);
+      font-size: 13px;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color .15s;
+    }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    /* ── Forms ── */
+    .field { margin-bottom: 12px; }
+    .field:last-of-type { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text2);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .45px;
+    }
+    .field input[type=text],
+    .field input[type=number],
+    .field input[type=password],
+    .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      background: var(--card);
+      color: var(--text);
+      min-height: 46px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-ring);
+    }
+    .field input[readonly] { background: var(--bg); color: var(--text2); }
+    .field-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .field-row .field { flex: 1; min-width: 110px; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      min-height: 46px;
+      white-space: nowrap;
+      transition: opacity .1s, transform .08s;
+    }
+    .btn:active { transform: scale(.97); opacity: .9; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary   { background: var(--blue);   color: #fff; }
+    .btn-primary:hover { background: var(--blue-dk); }
+    .btn-secondary { background: #334155;        color: #fff; }
+    .btn-secondary:hover { background: #1E293B; }
+    .btn-ghost     { background: var(--bg); color: var(--text); border: 1px solid var(--border2); }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-danger    { background: var(--danger);  color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-sm { min-height: 38px; font-size: 13px; padding: 8px 13px; }
+    .btn-full { width: 100%; }
+
+    /* ── Toggle ── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 46px;
+      padding: 4px 0;
+    }
+    .toggle-row span { font-size: 14px; color: var(--text); }
+    .toggle { position: relative; width: 46px; height: 27px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0;
+      border-radius: 27px; background: var(--border2);
+      cursor: pointer; transition: background .2s;
+    }
+    .toggle-slider:before {
+      content: ''; position: absolute;
+      width: 21px; height: 21px; border-radius: 50%;
+      background: #fff; left: 3px; top: 3px;
+      transition: transform .2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,.22);
+    }
+    .toggle input:checked + .toggle-slider { background: var(--blue); }
+    .toggle input:checked + .toggle-slider:before { transform: translateX(19px); }
+
+    /* ── Prayer grid (3 × 2) ── */
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .prayer-cell {
+      text-align: center;
+      padding: 11px 4px 9px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .prayer-cell.has-adj { border-color: var(--blue); }
+    .prayer-cell .p-name {
+      font-size: 10px; font-weight: 700;
+      color: var(--text3);
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    .prayer-cell .p-time {
+      font-size: 19px; font-weight: 700; margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .prayer-cell .adj-badge {
+      position: absolute; top: 4px; right: 5px;
+      font-size: 9px; font-weight: 700;
+      color: var(--blue);
+      display: none;
+    }
+    .prayer-cell.has-adj .adj-badge { display: block; }
+
+    /* ── Adjustment stepper rows ── */
+    .adj-section-lbl {
+      font-size: 12px; font-weight: 700;
+      color: var(--text2);
+      text-transform: uppercase; letter-spacing: .5px;
+      margin-bottom: 10px;
+    }
+    .adj-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .adj-row:last-of-type { border-bottom: none; }
+    .adj-name {
+      font-size: 13px; font-weight: 600;
+      min-width: 62px; flex-shrink: 0;
+      color: var(--text);
+    }
+    .stepper {
+      display: flex; align-items: center; flex: 1;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      overflow: hidden; height: 40px;
+    }
+    .step-btn {
+      width: 40px; height: 40px;
+      border: none; background: var(--bg);
+      font-size: 20px; font-weight: 400; line-height: 1;
+      color: var(--text); cursor: pointer; flex-shrink: 0;
+    }
+    .step-btn:active { background: var(--border); }
+    .stepper input[type=number] {
+      flex: 1; min-width: 0; text-align: center;
+      border: none;
+      border-left: 1px solid var(--border2);
+      border-right: 1px solid var(--border2);
+      font-size: 15px; font-weight: 700;
+      color: var(--text); background: var(--card);
+      height: 40px;
+      -moz-appearance: textfield;
+    }
+    .stepper input::-webkit-inner-spin-button,
+    .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .stepper input:focus { outline: none; }
+    .adj-unit { font-size: 11px; color: var(--text3); min-width: 20px; text-align: right; flex-shrink: 0; }
+
+    /* ── 5-day preview — card-per-day ── */
+    .preview-days { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .preview-day {
+      border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;
+    }
+    .preview-day.today { border-color: var(--blue); }
+    .day-header {
+      padding: 7px 12px; font-size: 12px; font-weight: 700;
+      background: var(--bg); color: var(--text2);
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    .preview-day.today .day-header {
+      background: var(--blue); color: #fff; border-bottom-color: var(--blue-dk);
+    }
+    .day-prayer-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .day-prayer-row:last-child { border-bottom: none; }
+    .preview-day.today .day-prayer-row { background: var(--blue-lt); }
+    .dp-name { color: var(--text2); font-size: 13px; font-weight: 500; }
+    .dp-time {
+      font-weight: 700; color: var(--text);
+      font-variant-numeric: tabular-nums; font-size: 14px;
+    }
+    .preview-day.today .dp-name { color: var(--blue-dk); }
+    .preview-day.today .dp-time { color: var(--blue); }
+
+    /* ── Status / info bars ── */
+    .info-bar {
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 500; display: none;
+    }
+    .info-bar.success { background: var(--success-lt); color: var(--success-txt); }
+    .info-bar.error   { background: var(--danger-lt);  color: var(--danger-txt); }
+    .info-bar.info    { background: var(--blue-lt);    color: var(--blue-dk);    }
+
+    /* ── Google Places autocomplete styling ── */
+    .pac-container {
+      border-radius: var(--radius-sm) !important;
+      border: 1px solid var(--border2) !important;
+      box-shadow: 0 4px 16px rgba(0,0,0,.1) !important;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      margin-top: 2px !important;
+    }
+    .pac-item {
+      padding: 10px 14px !important;
+      font-size: 14px !important;
+      cursor: pointer !important;
+      border-bottom: 1px solid var(--border) !important;
+      line-height: 1.4 !important;
+    }
+    .pac-item:hover { background: var(--bg) !important; }
+    .pac-item-query { font-size: 14px !important; color: var(--text) !important; }
+    .pac-matched { font-weight: 700 !important; }
+    .pac-icon { display: none !important; }
+
+    /* ── City search input row ── */
+    .city-wrap { position: relative; }
+    .city-wrap input {
+      width: 100%; padding: 11px 44px 11px 12px;
+      border: 1px solid var(--border2); border-radius: var(--radius-sm);
+      font-size: 15px; background: var(--card); color: var(--text);
+      min-height: 46px;
+    }
+    .city-wrap input:focus {
+      outline: none; border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-ring);
+    }
+    .city-wrap .city-icon {
+      position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+      font-size: 18px; color: var(--text3); pointer-events: none;
+    }
+    .city-no-key {
+      display: none;
+      margin-top: 8px; padding: 9px 12px;
+      background: var(--blue-lt); color: var(--blue-dk);
+      border-radius: var(--radius-sm); font-size: 13px;
+    }
+
+    /* ── Zones ── */
+    .zone-item {
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 14px; margin-bottom: 10px; background: var(--card);
+    }
+    .zone-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; gap: 8px;
+    }
+    .zone-header strong { font-size: 14px; }
+    .zone-name-input {
+      font-size: 14px; border: 1px solid var(--border2); border-radius: 6px;
+      padding: 4px 8px; background: var(--card); color: var(--text); width: 140px;
+    }
+
+    /* ── Per-prayer section ── */
+    .prayer-section-item {
+      margin-bottom: 10px; padding: 12px;
+      background: var(--bg); border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .prayer-section-item strong { font-size: 14px; }
+
+    /* ── Misc ── */
+    .hint {
+      font-size: 13px; color: var(--text2);
+      line-height: 1.55; margin-bottom: 14px;
+    }
+    .muted-detail { color: var(--text3); font-size: 12px; margin-top: 8px; }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-group .btn { flex: 1; min-width: 90px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Adhan Alert</h1>
+
+  <div class="tabs-outer">
+    <button class="tab-arrow" id="tab-arrow-left">&#8249;</button>
+    <div class="tabs-wrap" id="tabs-scroll">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="prayer-times">Prayer times</button>
+        <button class="tab-btn" data-tab="location">Location</button>
+        <button class="tab-btn" data-tab="calculation">Calculation</button>
+        <button class="tab-btn" data-tab="zones">Zones &amp; audio</button>
+        <button class="tab-btn" data-tab="prayer-audio">Per-prayer</button>
+        <button class="tab-btn" data-tab="advanced">Advanced</button>
+      </div>
+    </div>
+    <button class="tab-arrow" id="tab-arrow-right">&#8250;</button>
+  </div>
+
+  <!-- ========== TAB: PRAYER TIMES (includes adjustments) ========== -->
+  <div class="tab-panel active" id="tab-prayer-times">
+
+    <!-- Today's times -->
+    <div class="card">
+      <h2>Today's prayer times</h2>
+      <div id="status-bar" class="info-bar info" style="margin-bottom:12px"></div>
+      <div class="prayer-grid" id="prayer-grid">
+        <div class="prayer-cell" id="cell-Fajr">
+          <div class="adj-badge" id="badge-Fajr">ADJ</div>
+          <div class="p-name">Fajr</div><div class="p-time" id="pt-Fajr">--:--</div>
+        </div>
+        <div class="prayer-cell" id="cell-Sunrise">
+          <div class="adj-badge" id="badge-Sunrise">ADJ</div>
+          <div class="p-name">Sunrise</div><div class="p-time" id="pt-Sunrise">--:--</div>
+        </div>
+        <div class="prayer-cell" id="cell-Dhuhr">
+          <div class="adj-badge" id="badge-Dhuhr">ADJ</div>
+          <div class="p-name">Dhuhr</div><div class="p-time" id="pt-Dhuhr">--:--</div>
+        </div>
+        <div class="prayer-cell" id="cell-Asr">
+          <div class="adj-badge" id="badge-Asr">ADJ</div>
+          <div class="p-name">Asr</div><div class="p-time" id="pt-Asr">--:--</div>
+        </div>
+        <div class="prayer-cell" id="cell-Maghrib">
+          <div class="adj-badge" id="badge-Maghrib">ADJ</div>
+          <div class="p-name">Maghrib</div><div class="p-time" id="pt-Maghrib">--:--</div>
+        </div>
+        <div class="prayer-cell" id="cell-Isha">
+          <div class="adj-badge" id="badge-Isha">ADJ</div>
+          <div class="p-name">Isha</div><div class="p-time" id="pt-Isha">--:--</div>
+        </div>
+      </div>
+      <div id="hijri-info" class="muted-detail"></div>
+    </div>
+
+    <!-- Adjustments (merged onto this tab) -->
+    <div class="card">
+      <div class="adj-section-lbl">Fine-tune prayer times</div>
+      <p class="hint" style="margin-bottom:12px">Offset each prayer ±60 min. Grid above updates live. Press Save to apply.</p>
+      <div>
+        <div class="adj-row">
+          <div class="adj-name">Fajr</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="adjStep('Fajr',-1)">−</button>
+            <input type="number" id="adj-Fajr" value="0" min="-60" max="60" oninput="onAdjInput('Fajr')" />
+            <button type="button" class="step-btn" onclick="adjStep('Fajr',1)">+</button>
+          </div>
+          <div class="adj-unit">min</div>
+        </div>
+        <div class="adj-row">
+          <div class="adj-name">Sunrise</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="adjStep('Sunrise',-1)">−</button>
+            <input type="number" id="adj-Sunrise" value="0" min="-60" max="60" oninput="onAdjInput('Sunrise')" />
+            <button type="button" class="step-btn" onclick="adjStep('Sunrise',1)">+</button>
+          </div>
+          <div class="adj-unit">min</div>
+        </div>
+        <div class="adj-row">
+          <div class="adj-name">Dhuhr</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="adjStep('Dhuhr',-1)">−</button>
+            <input type="number" id="adj-Dhuhr" value="0" min="-60" max="60" oninput="onAdjInput('Dhuhr')" />
+            <button type="button" class="step-btn" onclick="adjStep('Dhuhr',1)">+</button>
+          </div>
+          <div class="adj-unit">min</div>
+        </div>
+        <div class="adj-row">
+          <div class="adj-name">Asr</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="adjStep('Asr',-1)">−</button>
+            <input type="number" id="adj-Asr" value="0" min="-60" max="60" oninput="onAdjInput('Asr')" />
+            <button type="button" class="step-btn" onclick="adjStep('Asr',1)">+</button>
+          </div>
+          <div class="adj-unit">min</div>
+        </div>
+        <div class="adj-row">
+          <div class="adj-name">Maghrib</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="adjStep('Maghrib',-1)">−</button>
+            <input type="number" id="adj-Maghrib" value="0" min="-60" max="60" oninput="onAdjInput('Maghrib')" />
+            <button type="button" class="step-btn" onclick="adjStep('Maghrib',1)">+</button>
+          </div>
+          <div class="adj-unit">min</div>
+        </div>
+        <div class="adj-row">
+          <div class="adj-name">Isha</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="adjStep('Isha',-1)">−</button>
+            <input type="number" id="adj-Isha" value="0" min="-60" max="60" oninput="onAdjInput('Isha')" />
+            <button type="button" class="step-btn" onclick="adjStep('Isha',1)">+</button>
+          </div>
+          <div class="adj-unit">min</div>
+        </div>
+      </div>
+      <div class="btn-group" style="margin-top:14px">
+        <button class="btn btn-ghost btn-sm" id="btn-reset-adj">Reset</button>
+        <button class="btn btn-secondary btn-sm" id="btn-preview">Preview</button>
+        <button class="btn btn-primary btn-sm" id="btn-save-adj">Save</button>
+      </div>
+      <div id="adj-status" class="info-bar" style="margin-top:10px"></div>
+      <div id="preview-section" style="margin-top:14px">
+        <div class="preview-days" id="preview-body">
+          <div style="text-align:center;color:var(--text3);padding:16px;font-size:13px">Loading…</div>
+        </div>
+        <p class="muted-detail" style="margin-top:6px">Today highlighted · adjustments applied</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: LOCATION ========== -->
+  <div class="tab-panel" id="tab-location">
+    <div class="card">
+      <h2>City search</h2>
+      <p class="hint">Type a city name and select from the Google suggestions.</p>
+      <div class="city-wrap">
+        <input type="text" id="city-search-input" placeholder="Search city…" autocomplete="off" />
+        <span class="city-icon">&#x2315;</span>
+      </div>
+      <div id="city-no-key" class="city-no-key">
+        Google Maps API key not set. Go to the <strong>Advanced</strong> tab to add it, or enter coordinates manually below.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Location source</h2>
+      <div class="toggle-row">
+        <span>Use Homey GPS location</span>
+        <label class="toggle">
+          <input type="checkbox" id="loc-useHomey" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div id="loc-detected" class="muted-detail"></div>
+      <div id="manual-location" style="display:none">
+        <div class="divider"></div>
+        <div class="field-row">
+          <div class="field">
+            <label>City</label>
+            <input type="text" id="loc-city" placeholder="Dubai" />
+          </div>
+          <div class="field" style="max-width:80px">
+            <label>Country</label>
+            <input type="text" id="loc-country" placeholder="AE" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Latitude</label>
+            <input type="text" id="loc-lat" placeholder="24.45" />
+          </div>
+          <div class="field">
+            <label>Longitude</label>
+            <input type="text" id="loc-lng" placeholder="54.37" />
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:14px" id="btn-save-location">Save location</button>
+      <div id="save-status" class="info-bar" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: CALCULATION ========== -->
+  <div class="tab-panel" id="tab-calculation">
+    <div class="card">
+      <h2>Calculation method</h2>
+      <div class="field">
+        <label>Method</label>
+        <select id="calc-method">
+          <option value="Dubai">Dubai</option>
+          <option value="MuslimWorldLeague">Muslim World League</option>
+          <option value="NorthAmerica">ISNA (North America)</option>
+          <option value="Egyptian">Egyptian Survey Authority</option>
+          <option value="UmmAlQura">Umm Al-Qura (Makkah)</option>
+          <option value="Karachi">Karachi (Univ. of Islamic Sciences)</option>
+          <option value="Kuwait">Kuwait</option>
+          <option value="Qatar">Qatar</option>
+          <option value="Singapore">Singapore</option>
+          <option value="MoonsightingCommittee">Moonsighting Committee</option>
+          <option value="Tehran">Tehran (Geophysics Institute)</option>
+          <option value="Turkey">Turkey (Diyanet)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Madhab (Asr time)</label>
+        <select id="calc-madhab">
+          <option value="Shafi">Shafi / Maliki / Hanbali</option>
+          <option value="Hanafi">Hanafi</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>High latitude rule</label>
+        <select id="calc-highLat">
+          <option value="">None</option>
+          <option value="TwilightAngle">Angle based</option>
+          <option value="MiddleOfTheNight">Middle of night</option>
+          <option value="SeventhOfTheNight">One-seventh of night</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-save-calc">Save</button>
+      <div id="calc-status" class="info-bar" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: ZONES ========== -->
+  <div class="tab-panel" id="tab-zones">
+    <div class="card">
+      <h2>Audio zones</h2>
+      <p class="hint">Each zone maps a speaker to a content type. Speakers are discovered from all Homey apps.</p>
+      <div id="zones-list"></div>
+      <button class="btn btn-ghost btn-sm" id="btn-add-zone" style="margin-top:8px">+ Add zone</button>
+      <div style="margin-top:14px">
+        <button class="btn btn-primary btn-full" id="btn-save-zones">Save zones</button>
+      </div>
+      <div id="zones-status" class="info-bar" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: PER-PRAYER AUDIO ========== -->
+  <div class="tab-panel" id="tab-prayer-audio">
+    <div class="card">
+      <h2>Per-prayer audio</h2>
+      <p class="hint">Override volume or adhan type for individual prayers.</p>
+      <div id="prayer-audio-list"></div>
+      <div style="margin-top:14px">
+        <div class="field">
+          <label>Global reciter</label>
+          <select id="global-reciter"></select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-save-prayer-audio">Save</button>
+      <div id="prayer-audio-status" class="info-bar" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: ADVANCED ========== -->
+  <div class="tab-panel" id="tab-advanced">
+    <div class="card">
+      <h2>Night mode</h2>
+      <div class="toggle-row">
+        <span>Reduce volume during quiet hours</span>
+        <label class="toggle">
+          <input type="checkbox" id="adv-nightMode" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Quiet from</label>
+          <input type="text" id="adv-quietStart" placeholder="22:00" />
+        </div>
+        <div class="field">
+          <label>Quiet until</label>
+          <input type="text" id="adv-quietEnd" placeholder="06:00" />
+        </div>
+        <div class="field" style="max-width:110px">
+          <label>Night volume %</label>
+          <input type="number" id="adv-quietVol" min="0" max="100" placeholder="25" />
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Morning adhkar (after Fajr)</h2>
+      <div class="toggle-row">
+        <span>Enable morning adhkar</span>
+        <label class="toggle">
+          <input type="checkbox" id="adv-morningEnabled" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="field">
+        <label>Delay after Fajr (minutes)</label>
+        <input type="number" id="adv-morningDelay" min="0" max="120" placeholder="0" />
+      </div>
+    </div>
+    <div class="card">
+      <h2>Evening adhkar (after Asr)</h2>
+      <div class="toggle-row">
+        <span>Enable evening adhkar</span>
+        <label class="toggle">
+          <input type="checkbox" id="adv-eveningEnabled" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="field">
+        <label>Delay after Asr (minutes)</label>
+        <input type="number" id="adv-eveningDelay" min="0" max="120" placeholder="0" />
+      </div>
+    </div>
+    <div class="card">
+      <h2>App</h2>
+      <div class="toggle-row">
+        <span>App enabled</span>
+        <label class="toggle">
+          <input type="checkbox" id="adv-appEnabled" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" id="btn-save-advanced">Save advanced settings</button>
+    <div id="advanced-status" class="info-bar" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+// ─── Tab navigation + scroll arrows ──────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+document.getElementById('tab-arrow-left').addEventListener('click', () => {
+  document.getElementById('tabs-scroll').scrollBy({ left: -120, behavior: 'smooth' });
+});
+document.getElementById('tab-arrow-right').addEventListener('click', () => {
+  document.getElementById('tabs-scroll').scrollBy({ left: 120, behavior: 'smooth' });
+});
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function showStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'info-bar ' + (type || 'success');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+function val(id)          { return document.getElementById(id)?.value || ''; }
+function checked(id)      { return !!document.getElementById(id)?.checked; }
+function setVal(id, v)    { const el = document.getElementById(id); if (el) el.value = v ?? ''; }
+function setChecked(id,v) { const el = document.getElementById(id); if (el) el.checked = !!v; }
+function escHtml(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+// ─── Speakers cache + global reciter staging ─────────────────────────────────
+let _speakers = [];
+let _pendingGlobalReciter = '';
+
+// ─── Today's base times (filled by loadPrayerTimes) ──────────────────────────
+let _todayTimes = {};
+const ADJ_PRAYERS = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+
+// ─── Prayer Times tab ────────────────────────────────────────────────────────
+function timeToMins(t) {
+  if (!t || t === '--:--') return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+function minsToTime(m) {
+  m = ((m % 1440) + 1440) % 1440;
+  return String(Math.floor(m / 60)).padStart(2,'0') + ':' + String(m % 60).padStart(2,'0');
+}
+
+function updatePrayerDisplay() {
+  ADJ_PRAYERS.forEach(p => {
+    const offset = parseInt(document.getElementById('adj-' + p)?.value) || 0;
+    const base   = _todayTimes[p];
+    const el     = document.getElementById('pt-' + p);
+    const cell   = document.getElementById('cell-' + p);
+    if (!el) return;
+    if (!base || base === '--:--') { el.textContent = '--:--'; return; }
+    const adjusted = offset === 0 ? base : minsToTime(timeToMins(base) + offset);
+    el.textContent = adjusted;
+    if (cell) cell.classList.toggle('has-adj', offset !== 0);
+  });
+}
+
+function loadPrayerTimes() {
+  Homey.api('GET', '/previewTimes', null, (err, times) => {
+    if (err || !times || Array.isArray(times)) return;
+    _todayTimes = times;
+    updatePrayerDisplay();
+  });
+  Homey.api('GET', '/status', null, (err, status) => {
+    if (err || !status) return;
+    const info = status.hijriInfo;
+    if (!info) return;
+    const months = ['','Muharram','Safar','Rabi I','Rabi II','Jumada I','Jumada II',
+                    'Rajab',"Sha'ban",'Ramadan','Shawwal',"Dhul Qa'dah",'Dhul Hijjah'];
+    let txt = `Hijri: ${info.day} ${months[info.month] || info.month} ${info.year}`;
+    if (info.isRamadan)      txt += ' · Ramadan';
+    if (info.isLaylahAlQadr) txt += ' · Laylah Al-Qadr';
+    if (info.isEidAlFitr)    txt += ' · Eid Al-Fitr';
+    if (info.isEidAlAdha)    txt += ' · Eid Al-Adha';
+    document.getElementById('hijri-info').textContent = txt;
+  });
+}
+
+
+// ─── Adjustments ─────────────────────────────────────────────────────────────
+window.adjStep = function(prayer, delta) {
+  const el = document.getElementById('adj-' + prayer);
+  if (!el) return;
+  el.value = Math.max(-60, Math.min(60, (parseInt(el.value) || 0) + delta));
+  onAdjInput(prayer);
+};
+
+window.onAdjInput = function(prayer) {
+  updatePrayerDisplay();
+};
+
+function initAdjustments(adj) {
+  adj = adj || {};
+  ADJ_PRAYERS.forEach(p => setVal('adj-' + p, adj[p] || 0));
+  updatePrayerDisplay();
+}
+
+document.getElementById('btn-reset-adj').addEventListener('click', () => {
+  ADJ_PRAYERS.forEach(p => setVal('adj-' + p, 0));
+  updatePrayerDisplay();
+  loadPreview5Day();
+});
+
+document.getElementById('btn-save-adj').addEventListener('click', () => {
+  const adjData = {};
+  ADJ_PRAYERS.forEach(p => { adjData[p] = parseInt(val('adj-' + p)) || 0; });
+  Homey.set('adjustments', adjData, err => {
+    if (err) return showStatus('adj-status', 'Error: ' + err.message, 'error');
+    showStatus('adj-status', 'Saved — re-scheduling…', 'success');
+    Homey.api('POST', '/reschedule', {}, () => {
+      loadPrayerTimes();
+      loadPreview5Day();
+    });
+  });
+});
+
+// ─── 5-day preview (always visible, Preview button reloads) ──────────────────
+document.getElementById('btn-preview').addEventListener('click', () => {
+  loadPreview5Day();
+  showStatus('adj-status', 'Preview refreshed', 'info');
+});
+
+function loadPreview5Day() {
+  const PRAYER_LABELS = [
+    ['Fajr','Fajr'],['Sunrise','Sunrise'],['Dhuhr','Dhuhr'],
+    ['Asr','Asr'],['Maghrib','Maghrib'],['Isha','Isha'],
+  ];
+  Homey.api('GET', '/previewTimes?days=5', null, (err, data) => {
+    if (err || !Array.isArray(data)) return;
+    document.getElementById('preview-body').innerHTML = data.map((day, i) => `
+      <div class="preview-day${i === 0 ? ' today' : ''}">
+        <div class="day-header">${escHtml(day.date)}</div>
+        ${PRAYER_LABELS.map(([key, label]) => `
+          <div class="day-prayer-row">
+            <span class="dp-name">${label}</span>
+            <span class="dp-time">${escHtml(day[key])}</span>
+          </div>`).join('')}
+      </div>`).join('');
+  });
+}
+
+// ─── Location tab ─────────────────────────────────────────────────────────────
+function initLocation(loc) {
+  setChecked('loc-useHomey', loc.useHomeyLoc !== false);
+  setVal('loc-lat',     loc.lat     || '');
+  setVal('loc-lng',     loc.lng     || '');
+  setVal('loc-city',    loc.city    || '');
+  setVal('loc-country', loc.country || '');
+  toggleManualLoc();
+}
+function toggleManualLoc() {
+  const manual = !checked('loc-useHomey');
+  document.getElementById('manual-location').style.display = manual ? 'block' : 'none';
+}
+document.getElementById('loc-useHomey').addEventListener('change', toggleManualLoc);
+
+document.getElementById('btn-save-location').addEventListener('click', () => {
+  const data = {
+    useHomeyLoc: checked('loc-useHomey'),
+    lat:     val('loc-lat'),
+    lng:     val('loc-lng'),
+    city:    val('loc-city'),
+    country: val('loc-country'),
+  };
+  Homey.set('location', data, err => {
+    if (err) return showStatus('save-status', 'Error: ' + err.message, 'error');
+    showStatus('save-status', 'Location saved!', 'success');
+    loadPrayerTimes();
+  });
+});
+
+// ─── Google Maps / Places Autocomplete ───────────────────────────────────────
+let _googleLoaded = false;
+
+function loadGoogleMapsApi(apiKey) {
+  if (_googleLoaded || !apiKey) {
+    if (!apiKey) document.getElementById('city-no-key').style.display = 'block';
+    return;
+  }
+  _googleLoaded = true;
+  const script = document.createElement('script');
+  script.src = 'https://maps.googleapis.com/maps/api/js'
+    + '?key=' + encodeURIComponent(apiKey)
+    + '&libraries=places&callback=onGoogleMapsLoaded';
+  script.async = true;
+  script.defer = true;
+  document.head.appendChild(script);
+}
+
+window.onGoogleMapsLoaded = function() {
+  const input = document.getElementById('city-search-input');
+  const autocomplete = new google.maps.places.Autocomplete(input, {
+    types: ['(cities)'],
+    fields: ['geometry', 'address_components', 'formatted_address', 'name'],
+  });
+
+  autocomplete.addListener('place_changed', function() {
+    const place = autocomplete.getPlace();
+    if (!place || !place.geometry) return;
+
+    const lat = place.geometry.location.lat().toFixed(4);
+    const lng = place.geometry.location.lng().toFixed(4);
+    let city = '', country = '', countryCode = '';
+
+    for (const comp of (place.address_components || [])) {
+      if (comp.types.includes('locality') || comp.types.includes('postal_town')) {
+        city = comp.long_name;
+      }
+      if (comp.types.includes('country')) {
+        country = comp.long_name;
+        countryCode = comp.short_name;
+      }
+    }
+    if (!city) city = place.name || place.formatted_address?.split(',')[0] || '';
+
+    // Switch to manual mode and fill fields
+    setChecked('loc-useHomey', false);
+    toggleManualLoc();
+    setVal('loc-lat',     lat);
+    setVal('loc-lng',     lng);
+    setVal('loc-city',    city);
+    setVal('loc-country', countryCode);
+  });
+};
+
+// ─── Calculation tab ──────────────────────────────────────────────────────────
+function initCalc(calc) {
+  setVal('calc-method',  calc.method  || 'Dubai');
+  setVal('calc-madhab',  calc.madhab  || 'Shafi');
+  setVal('calc-highLat', calc.highLat || '');
+}
+document.getElementById('btn-save-calc').addEventListener('click', () => {
+  const data = {
+    method:  val('calc-method'),
+    madhab:  val('calc-madhab'),
+    highLat: val('calc-highLat'),
+  };
+  Homey.set('calculation', data, err => {
+    if (err) return showStatus('calc-status', 'Error: ' + err.message, 'error');
+    showStatus('calc-status', 'Calculation saved! Re-scheduling…', 'success');
+    Homey.api('POST', '/reschedule', {}, () => {});
+    loadPrayerTimes();
+  });
+});
+
+// ─── Zones tab ────────────────────────────────────────────────────────────────
+const CONTENT_TYPES = ['Full adhan','Short adhan','Quran recitation','Morning adhkar','Evening adhkar','Silent (Flow only)'];
+let _zones = [];
+
+function renderZones() {
+  const container = document.getElementById('zones-list');
+  container.innerHTML = '';
+  _zones.forEach((zone, i) => {
+    const div = document.createElement('div');
+    div.className = 'zone-item';
+    div.innerHTML = `
+      <div class="zone-header">
+        <strong>Zone ${i+1}: <input type="text" class="zone-name-input" value="${escHtml(zone.name||'')}" data-idx="${i}" data-field="name" /></strong>
+        <label class="toggle" title="Enable zone">
+          <input type="checkbox" ${zone.enabled?'checked':''} data-idx="${i}" data-field="enabled" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Speaker</label>
+          <select data-idx="${i}" data-field="speakerId">
+            <option value="">— select —</option>
+            ${_speakers.map(s=>`<option value="${s.id}" ${zone.speakerId===s.id?'selected':''}>${escHtml(s.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label>Content type</label>
+          <select data-idx="${i}" data-field="contentType">
+            ${CONTENT_TYPES.map(ct=>`<option value="${ct}" ${zone.contentType===ct?'selected':''}>${ct}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field" style="max-width:90px">
+          <label>Volume %</label>
+          <input type="number" min="0" max="100" value="${zone.volume??70}" data-idx="${i}" data-field="volume" />
+        </div>
+        <div class="field" style="max-width:80px;${zone.contentType!=='Quran recitation'?'display:none;':''}" data-surah-field="${i}">
+          <label>Surah #</label>
+          <input type="number" min="1" max="114" value="${zone.surahNumber||1}" data-idx="${i}" data-field="surahNumber" />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="testZone(${i})">Test audio</button>
+        <button class="btn btn-danger btn-sm" onclick="removeZone(${i})">Remove</button>
+      </div>`;
+    container.appendChild(div);
+  });
+  container.querySelectorAll('input,select').forEach(el => {
+    el.addEventListener('change', e => {
+      const idx   = parseInt(e.target.dataset.idx);
+      const field = e.target.dataset.field;
+      if (isNaN(idx) || !field) return;
+      let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+      if (field === 'volume' || field === 'surahNumber') v = parseInt(v) || 0;
+      _zones[idx][field] = v;
+      if (field === 'contentType') renderZones();
+    });
+  });
+}
+
+window.removeZone = function(i) { _zones.splice(i,1); renderZones(); };
+window.testZone   = function(i) {
+  const zone = _zones[i];
+  if (!zone?.id) return showStatus('zones-status','Save zones first, then test.','error');
+  Homey.api('POST','/testAudio',{zoneId:zone.id},(err)=>{
+    if (err) showStatus('zones-status','Error: '+err.message,'error');
+    else     showStatus('zones-status','Test audio sent!','success');
+  });
+};
+document.getElementById('btn-add-zone').addEventListener('click', () => {
+  _zones.push({id:'zone_'+Date.now(),name:'Zone '+(_zones.length+1),speakerId:'',
+    speakerName:'',contentType:'Full adhan',surahNumber:67,volume:70,enabled:true});
+  renderZones();
+});
+document.getElementById('btn-save-zones').addEventListener('click', () => {
+  Homey.set('zones',_zones,err=>{
+    if (err) return showStatus('zones-status','Error: '+err.message,'error');
+    showStatus('zones-status','Zones saved!','success');
+  });
+});
+
+// ─── Per-Prayer Audio tab ─────────────────────────────────────────────────────
+const PRAYERS = ['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+let _prayerAudio = {};
+
+function renderPrayerAudio() {
+  const container = document.getElementById('prayer-audio-list');
+  container.innerHTML = '';
+  PRAYERS.forEach(p => {
+    const cfg = _prayerAudio[p] || {};
+    const div = document.createElement('div');
+    div.className = 'prayer-section-item';
+    div.innerHTML = `
+      <strong>${p}</strong>
+      <div class="field-row" style="margin-top:10px">
+        <div class="field">
+          <label>Adhan type</label>
+          <select data-prayer="${p}" data-field="adhanType">
+            <option value="Full adhan"         ${cfg.adhanType==='Full adhan'?'selected':''}>Full adhan</option>
+            <option value="Short adhan"        ${cfg.adhanType==='Short adhan'?'selected':''}>Short adhan</option>
+            <option value="Silent (Flow only)" ${cfg.adhanType==='Silent (Flow only)'?'selected':''}>Silent (Flow only)</option>
+          </select>
+        </div>
+        <div class="field" style="max-width:100px">
+          <label>Volume %</label>
+          <input type="number" min="0" max="100" value="${cfg.volume??70}" data-prayer="${p}" data-field="volume" />
+        </div>
+        <div class="field">
+          <label>Reciter override</label>
+          <select data-prayer="${p}" data-field="reciter">
+            <option value="">— global —</option>
+            ${window._reciterOptions||''}
+          </select>
+        </div>
+      </div>`;
+    container.appendChild(div);
+  });
+  container.querySelectorAll('input,select').forEach(el => {
+    el.addEventListener('change', e => {
+      const prayer = e.target.dataset.prayer;
+      const field  = e.target.dataset.field;
+      if (!prayer || !field) return;
+      _prayerAudio[prayer] = _prayerAudio[prayer] || {};
+      _prayerAudio[prayer][field] = field==='volume' ? parseInt(e.target.value)||70 : e.target.value;
+    });
+    if (el.tagName==='SELECT' && el.dataset.field==='reciter') {
+      const saved = (_prayerAudio[el.dataset.prayer]||{}).reciter;
+      if (saved) el.value = saved;
+    }
+  });
+}
+document.getElementById('btn-save-prayer-audio').addEventListener('click', () => {
+  Homey.set('prayerAudio', _prayerAudio, () => {});
+  // Merge globalReciter into existing audioConfig to avoid overwriting nightMode settings
+  Homey.get('audioConfig', (err, existing) => {
+    const merged = Object.assign({}, existing || {}, { globalReciter: val('global-reciter') });
+    Homey.set('audioConfig', merged, err2 => {
+      if (err2) return showStatus('prayer-audio-status', 'Error: ' + err2.message, 'error');
+      showStatus('prayer-audio-status', 'Saved!', 'success');
+    });
+  });
+});
+
+// ─── Advanced tab ─────────────────────────────────────────────────────────────
+document.getElementById('btn-save-advanced').addEventListener('click', () => {
+  Homey.set('audioConfig',{
+    nightMode:     checked('adv-nightMode'),
+    quietStart:    val('adv-quietStart'),
+    quietEnd:      val('adv-quietEnd'),
+    quietVol:      parseInt(val('adv-quietVol'))||25,
+    globalReciter: val('global-reciter'),
+  },()=>{});
+  Homey.set('morningAdhkar',{enabled:checked('adv-morningEnabled'),delayMin:parseInt(val('adv-morningDelay'))||0},()=>{});
+  Homey.set('eveningAdhkar',{enabled:checked('adv-eveningEnabled'),delayMin:parseInt(val('adv-eveningDelay'))||0},()=>{});
+  Homey.set('advanced',{appEnabled:checked('adv-appEnabled')},err=>{
+    if (err) return showStatus('advanced-status','Error: '+err.message,'error');
+    showStatus('advanced-status','Advanced settings saved!','success');
+  });
+});
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+function onHomeyReady(Homey) {
+  let _readyCalled = false;
+  function callReady() {
+    if (_readyCalled) return;
+    _readyCalled = true;
+    loadPrayerTimes();
+    loadPreview5Day();
+    Homey.ready();
+  }
+  setTimeout(callReady, 5000);
+
+  Homey.get('location', (err, loc) => { initLocation(loc || {}); });
+  Homey.api('GET', '/location', null, (err, loc) => {
+    if (loc) {
+      document.getElementById('loc-detected').textContent =
+        `Homey GPS: ${(loc.lat||0).toFixed(4)}, ${(loc.lng||0).toFixed(4)} — TZ: ${loc.timezone}`;
+    }
+  });
+
+  Homey.get('calculation', (err, calc) => { initCalc(calc || {}); });
+
+  Homey.get('adjustments', (err, adj) => { initAdjustments(adj || {}); });
+
+  // Load Google Maps Places API — key is stored by app.js onInit
+  Homey.get('googleMapsKey', (err, key) => {
+    if (key) {
+      loadGoogleMapsApi(key);
+    } else {
+      document.getElementById('city-no-key').style.display = 'block';
+    }
+  });
+
+  Homey.get('zones', (err, zones) => {
+    _zones = zones || [];
+    Homey.api('GET', '/speakers', null, (err2, speakers) => {
+      _speakers = speakers || [];
+      renderZones();
+    });
+  });
+
+  Homey.get('prayerAudio', (err, pa) => {
+    _prayerAudio = pa || {};
+    Homey.api('GET', '/reciters', null, (err2, reciters) => {
+      const opts = (reciters||[]).map(r=>`<option value="${escHtml(r)}">${escHtml(r)}</option>`).join('');
+      window._reciterOptions = opts;
+      const sel = document.getElementById('global-reciter');
+      if (sel) { sel.innerHTML = opts; if (_pendingGlobalReciter) sel.value = _pendingGlobalReciter; }
+      renderPrayerAudio();
+    });
+  });
+
+  Homey.get('audioConfig', (err, ac) => {
+    ac = ac || {};
+    setChecked('adv-nightMode',  ac.nightMode);
+    setVal('adv-quietStart',     ac.quietStart || '22:00');
+    setVal('adv-quietEnd',       ac.quietEnd   || '06:00');
+    setVal('adv-quietVol',       ac.quietVol   ?? 25);
+    _pendingGlobalReciter = ac.globalReciter || '';
+    setVal('global-reciter', _pendingGlobalReciter);
+  });
+
+  Homey.get('morningAdhkar', (err, m) => {
+    m = m || {};
+    setChecked('adv-morningEnabled', m.enabled);
+    setVal('adv-morningDelay', m.delayMin || 0);
+  });
+
+  Homey.get('eveningAdhkar', (err, e) => {
+    e = e || {};
+    setChecked('adv-eveningEnabled', e.enabled);
+    setVal('adv-eveningDelay', e.delayMin || 0);
+  });
+
+  Homey.get('advanced', (err, adv) => {
+    adv = adv || {};
+    setChecked('adv-appEnabled', adv.appEnabled !== false);
+    callReady();
+  });
+}
+</script>
+</body>
+</html>

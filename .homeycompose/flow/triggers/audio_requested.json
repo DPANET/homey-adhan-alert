@@ -1,0 +1,15 @@
+{
+  "id": "audio_requested",
+  "title": { "en": "Audio playback requested" },
+  "hint": {
+    "en": "Fires when the hub wants to play adhan/Quran on a zone. Create one Flow per zone: filter on the Zone tag, then add your speaker app's 'play a URL/stream' action using the Audio URL tag."
+  },
+  "tokens": [
+    { "name": "zone_name",    "type": "string", "title": { "en": "Zone" },         "example": { "en": "Living Room" } },
+    { "name": "speaker_id",   "type": "string", "title": { "en": "Speaker ID" },   "example": { "en": "abcd-1234" } },
+    { "name": "content_type", "type": "string", "title": { "en": "Content type" }, "example": { "en": "Full adhan" } },
+    { "name": "audio_url",    "type": "string", "title": { "en": "Audio URL" },    "example": { "en": "https://www.islamcan.com/audio/adhan/azan1.mp3" } },
+    { "name": "prayer_name",  "type": "string", "title": { "en": "Prayer" },       "example": { "en": "Fajr" } },
+    { "name": "volume",       "type": "number", "title": { "en": "Volume %" },     "example": { "en": 70 } }
+  ]
+}

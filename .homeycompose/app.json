@@ -1,0 +1,35 @@
+{
+  "id": "com.dpanet.adhan-alert",
+  "version": "1.0.0",
+  "compatibility": ">=8.1.0",
+  "sdk": 3,
+  "platforms": ["local"],
+  "name": { "en": "Adhan Alert" },
+  "description": { "en": "Islamic audio hub with prayer times and Flow triggers" },
+  "category": ["tools"],
+  "tags": {
+    "en": ["prayer", "adhan", "quran", "islamic", "fajr", "isha", "asr", "maghrib", "dhuhr"]
+  },
+  "permissions": [
+    "homey:manager:geolocation",
+    "homey:manager:api"
+  ],
+  "images": {
+    "small":  "/assets/images/small.png",
+    "large":  "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": { "name": "dpanet", "email": "dpanet@gmail.com" },
+  "api": {
+    "previewTimes": { "method": "GET",  "path": "/previewTimes" },
+    "searchCity":   { "method": "GET",  "path": "/searchCity"   },
+    "getSpeakers":  { "method": "GET",  "path": "/speakers"     },
+    "getLocation":  { "method": "GET",  "path": "/location"     },
+    "getReciters":  { "method": "GET",  "path": "/reciters"     },
+    "getStatus":    { "method": "GET",  "path": "/status"       },
+    "testAudio":    { "method": "POST", "path": "/testAudio"    },
+    "reschedule":   { "method": "POST", "path": "/reschedule"   },
+    "stopAudio":    { "method": "POST", "path": "/stopAudio"    },
+    "widgetData":   { "method": "GET",  "path": "/widgetData"   }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "com.dpanet.adhan-alert",
+  "version": "1.0.0",
+  "description": "Islamic audio hub with prayer times and Flow triggers for Homey Pro",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "homey": "*",
+    "adhan-extended": "*",
+    "hijri-date": "^0.2.2",
+    "homey-api": "*"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "author": "dpanet",
+  "license": "MIT"
+}

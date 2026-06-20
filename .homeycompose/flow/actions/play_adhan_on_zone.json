@@ -1,0 +1,22 @@
+{
+  "id": "play_adhan_on_zone",
+  "title": { "en": "Play Adhan on Zone" },
+  "titleFormatted": { "en": "Play [[adhanType]] adhan on [[zone]]" },
+  "args": [
+    {
+      "name": "zone",
+      "type": "autocomplete",
+      "title": { "en": "Zone" },
+      "placeholder": { "en": "Search zones…" }
+    },
+    {
+      "name": "adhanType",
+      "type": "dropdown",
+      "title": { "en": "Adhan type" },
+      "values": [
+        { "id": "Full adhan",  "title": { "en": "Full adhan"  } },
+        { "id": "Short adhan", "title": { "en": "Short adhan" } }
+      ]
+    }
+  ]
+}

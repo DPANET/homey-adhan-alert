@@ -1,0 +1,67 @@
+{
+  "app": {
+    "name": "مركز القرآن والأذان",
+    "description": "مركز الصوت الإسلامي مع أوقات الصلاة ومشغّلات التدفق"
+  },
+  "flow": {
+    "triggers": {
+      "prayer_before_after": {
+        "title": "قبل أو بعد الصلاة",
+        "titleFormatted": "[[afterBefore]] [[prayer]] بمقدار [[number]] [[durationType]]",
+        "hint": "يُطلق قبل أو بعد وقت الصلاة. استخدم علامتَي اسم الصلاة ووقت التنبيه في بطاقات «إذن».",
+        "args": {
+          "afterBefore":  { "title": "قبل أو بعد" },
+          "prayer":       { "title": "الصلاة"     },
+          "number":       { "title": "الرقم"      },
+          "durationType": { "title": "الوحدة"     }
+        },
+        "tokens": {
+          "prayer_name": { "title": "اسم الصلاة", "example": "الفجر"  },
+          "alert_time":  { "title": "وقت التنبيه","example": "05:38"  }
+        }
+      },
+      "audio_requested": {
+        "title": "طلب تشغيل الصوت",
+        "hint": "يُطلق عندما يريد المركز تشغيل الأذان/القرآن في منطقة. أنشئ تدفقًا لكل منطقة: رشّح حسب علامة المنطقة، ثم أضف إجراء «تشغيل رابط/بث» الخاص بتطبيق مكبر الصوت باستخدام علامة رابط الصوت.",
+        "tokens": {
+          "zone_name":    { "title": "المنطقة",     "example": "غرفة المعيشة" },
+          "speaker_id":   { "title": "معرّف المكبر","example": "abcd-1234" },
+          "content_type": { "title": "نوع المحتوى", "example": "أذان كامل" },
+          "audio_url":    { "title": "رابط الصوت",  "example": "https://www.islamcan.com/audio/adhan/azan1.mp3" },
+          "prayer_name":  { "title": "الصلاة",      "example": "الفجر" },
+          "volume":       { "title": "مستوى الصوت %","example": "70" }
+        }
+      }
+    },
+    "conditions": {
+      "is_ramadan":        { "title": "شهر رمضان المبارك"    },
+      "is_laylah_al_qadr": { "title": "ليلة القدر"           }
+    },
+    "actions": {
+      "play_adhan_on_zone": {
+        "title": "تشغيل الأذان في منطقة",
+        "titleFormatted": "تشغيل أذان [[adhanType]] في [[zone]]",
+        "args": {
+          "zone":      { "title": "المنطقة"  },
+          "adhanType": { "title": "نوع الأذان"}
+        }
+      },
+      "play_quran_on_zone": {
+        "title": "تشغيل القرآن في منطقة",
+        "titleFormatted": "تشغيل سورة [[surahNumber]] بصوت [[reciter]] في [[zone]]",
+        "args": {
+          "zone":        { "title": "المنطقة"       },
+          "surahNumber": { "title": "رقم السورة 1-114"},
+          "reciter":     { "title": "القارئ"        }
+        }
+      },
+      "stop_audio_on_zone": {
+        "title": "إيقاف الصوت في منطقة",
+        "titleFormatted": "إيقاف الصوت في [[zone]]",
+        "args": {
+          "zone": { "title": "المنطقة" }
+        }
+      }
+    }
+  }
+}

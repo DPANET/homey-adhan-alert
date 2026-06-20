@@ -1,0 +1,29 @@
+{
+  "id": "play_adhkar_on_zone",
+  "title": {
+    "en": "Play adhkar on zone"
+  },
+  "titleFormatted": {
+    "en": "Play [[adhkarType]] adhkar on [[zone]]"
+  },
+  "hint": {
+    "en": "Immediately plays the morning or evening adhkar playlist on the selected zone."
+  },
+  "args": [
+    {
+      "type": "autocomplete",
+      "name": "zone",
+      "title": { "en": "Zone" },
+      "placeholder": { "en": "Select zone…" }
+    },
+    {
+      "type": "dropdown",
+      "name": "adhkarType",
+      "title": { "en": "Adhkar type" },
+      "values": [
+        { "id": "morning", "label": { "en": "Morning adhkar" } },
+        { "id": "evening", "label": { "en": "Evening adhkar" } }
+      ]
+    }
+  ]
+}

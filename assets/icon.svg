@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="20" fill="#1a237e"/>
+  <!-- Crescent moon -->
+  <path d="M55 20 A25 25 0 1 0 55 80 A18 18 0 1 1 55 20Z" fill="#ffffff"/>
+  <!-- Star -->
+  <polygon points="72,38 74,44 80,44 75,48 77,54 72,50 67,54 69,48 64,44 70,44"
+           fill="#ffffff"/>
+</svg>

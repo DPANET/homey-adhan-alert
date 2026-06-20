@@ -1,0 +1,67 @@
+{
+  "app": {
+    "name": "Quran & Adhan Hub",
+    "description": "Islamic audio hub with prayer times and Flow triggers"
+  },
+  "flow": {
+    "triggers": {
+      "prayer_before_after": {
+        "title": "Before or After Prayer",
+        "titleFormatted": "[[afterBefore]] [[prayer]] by [[number]] [[durationType]]",
+        "hint": "Fires before or after a prayer time. Use the Prayer Name and Alert Time tags in your Then cards.",
+        "args": {
+          "afterBefore": { "title": "Before or after" },
+          "prayer":      { "title": "Prayer"          },
+          "number":      { "title": "Number"          },
+          "durationType":{ "title": "Unit"            }
+        },
+        "tokens": {
+          "prayer_name": { "title": "Prayer Name", "example": "Fajr"  },
+          "alert_time":  { "title": "Alert Time",  "example": "05:38" }
+        }
+      },
+      "audio_requested": {
+        "title": "Audio playback requested",
+        "hint": "Fires when the hub wants to play adhan/Quran on a zone. Create one Flow per zone: filter on the Zone tag, then add your speaker app's 'play a URL/stream' action using the Audio URL tag.",
+        "tokens": {
+          "zone_name":    { "title": "Zone",         "example": "Living Room" },
+          "speaker_id":   { "title": "Speaker ID",   "example": "abcd-1234" },
+          "content_type": { "title": "Content type", "example": "Full adhan" },
+          "audio_url":    { "title": "Audio URL",    "example": "https://www.islamcan.com/audio/adhan/azan1.mp3" },
+          "prayer_name":  { "title": "Prayer",       "example": "Fajr" },
+          "volume":       { "title": "Volume %",     "example": "70" }
+        }
+      }
+    },
+    "conditions": {
+      "is_ramadan":       { "title": "It is Ramadan"           },
+      "is_laylah_al_qadr":{ "title": "It is Laylah Al-Qadr"   }
+    },
+    "actions": {
+      "play_adhan_on_zone": {
+        "title": "Play Adhan on Zone",
+        "titleFormatted": "Play [[adhanType]] adhan on [[zone]]",
+        "args": {
+          "zone":      { "title": "Zone"       },
+          "adhanType": { "title": "Adhan type" }
+        }
+      },
+      "play_quran_on_zone": {
+        "title": "Play Quran on Zone",
+        "titleFormatted": "Play surah [[surahNumber]] by [[reciter]] on [[zone]]",
+        "args": {
+          "zone":        { "title": "Zone"              },
+          "surahNumber": { "title": "Surah number 1–114"},
+          "reciter":     { "title": "Reciter"           }
+        }
+      },
+      "stop_audio_on_zone": {
+        "title": "Stop audio on Zone",
+        "titleFormatted": "Stop audio on [[zone]]",
+        "args": {
+          "zone": { "title": "Zone" }
+        }
+      }
+    }
+  }
+}
