@@ -1,0 +1,86 @@
+<svg viewBox="0 0 520 540" xmlns="http://www.w3.org/2000/svg" role="img">
+  <title>Adhan Alert — Settings Page</title>
+  <rect width="520" height="540" rx="14" fill="#f8fafc"/>
+  <text x="24" y="42" font-family="system-ui,sans-serif" font-size="19" font-weight="700" fill="#0f172a">Adhan Alert</text>
+
+  <rect x="0" y="56" width="520" height="42" fill="#fff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="22" y="82" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#2563eb">Prayer times</text>
+  <rect x="16" y="94" width="88" height="2" rx="1" fill="#2563eb"/>
+  <text x="122" y="82" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">Location</text>
+  <text x="202" y="82" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">Calculation</text>
+  <text x="298" y="82" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">Zones</text>
+  <text x="356" y="82" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">Per-prayer</text>
+  <text x="444" y="82" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">Advanced</text>
+
+  <rect x="16" y="108" width="488" height="170" rx="12" fill="#fff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="32" y="130" font-family="system-ui,sans-serif" font-size="15" font-weight="600" fill="#0f172a">Today's prayer times</text>
+
+  <rect x="32" y="140" width="138" height="58" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="101" y="160" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">FAJR</text>
+  <text x="101" y="183" font-family="system-ui,sans-serif" font-size="19" font-weight="700" fill="#0f172a" text-anchor="middle">04:16</text>
+
+  <rect x="182" y="140" width="138" height="58" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="251" y="160" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">SUNRISE</text>
+  <text x="251" y="183" font-family="system-ui,sans-serif" font-size="19" font-weight="700" fill="#0f172a" text-anchor="middle">05:44</text>
+
+  <rect x="332" y="140" width="154" height="58" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="474" y="152" font-family="system-ui,sans-serif" font-size="9" font-weight="700" fill="#2563eb" text-anchor="end">ADJ</text>
+  <text x="409" y="160" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">DHUHR</text>
+  <text x="409" y="183" font-family="system-ui,sans-serif" font-size="19" font-weight="700" fill="#0f172a" text-anchor="middle">12:20</text>
+
+  <rect x="32" y="208" width="138" height="58" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="101" y="228" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">ASR</text>
+  <text x="101" y="251" font-family="system-ui,sans-serif" font-size="19" font-weight="700" fill="#0f172a" text-anchor="middle">15:42</text>
+
+  <rect x="182" y="208" width="138" height="58" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="251" y="228" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">MAGHRIB</text>
+  <text x="251" y="251" font-family="system-ui,sans-serif" font-size="19" font-weight="700" fill="#0f172a" text-anchor="middle">18:24</text>
+
+  <rect x="332" y="208" width="154" height="58" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="409" y="228" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">ISHA</text>
+  <text x="409" y="251" font-family="system-ui,sans-serif" font-size="19" font-weight="700" fill="#0f172a" text-anchor="middle">19:52</text>
+
+  <text x="32" y="280" font-family="system-ui,sans-serif" font-size="12" fill="#94a3b8">Hijri: 17 Dhul Hijjah 1446</text>
+
+  <rect x="16" y="288" width="488" height="242" rx="12" fill="#fff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="32" y="310" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#475569" letter-spacing="0.45">FINE-TUNE PRAYER TIMES</text>
+  <text x="32" y="328" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">Offset each prayer ±60 min. Press Save to apply.</text>
+
+  <!-- Stepper: Fajr -->
+  <text x="32" y="358" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#0f172a">Fajr</text>
+  <rect x="96" y="343" width="350" height="28" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="114" y="362" font-family="system-ui,sans-serif" font-size="18" fill="#475569" text-anchor="middle">−</text>
+  <rect x="130" y="343" width="1" height="28" fill="#e2e8f0"/>
+  <text x="271" y="362" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">0</text>
+  <rect x="412" y="343" width="1" height="28" fill="#e2e8f0"/>
+  <text x="430" y="362" font-family="system-ui,sans-serif" font-size="18" fill="#475569" text-anchor="middle">+</text>
+  <text x="454" y="360" font-family="system-ui,sans-serif" font-size="11" fill="#94a3b8">min</text>
+
+  <!-- Stepper: Dhuhr (with value) -->
+  <text x="32" y="396" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#0f172a">Dhuhr</text>
+  <rect x="96" y="381" width="350" height="28" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="114" y="400" font-family="system-ui,sans-serif" font-size="18" fill="#475569" text-anchor="middle">−</text>
+  <rect x="130" y="381" width="1" height="28" fill="#cbd5e1"/>
+  <text x="271" y="400" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#2563eb" text-anchor="middle">+2</text>
+  <rect x="412" y="381" width="1" height="28" fill="#cbd5e1"/>
+  <text x="430" y="400" font-family="system-ui,sans-serif" font-size="18" fill="#475569" text-anchor="middle">+</text>
+  <text x="454" y="398" font-family="system-ui,sans-serif" font-size="11" fill="#94a3b8">min</text>
+
+  <!-- Stepper: Isha -->
+  <text x="32" y="434" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#0f172a">Isha</text>
+  <rect x="96" y="419" width="350" height="28" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="114" y="438" font-family="system-ui,sans-serif" font-size="18" fill="#475569" text-anchor="middle">−</text>
+  <rect x="130" y="419" width="1" height="28" fill="#e2e8f0"/>
+  <text x="271" y="438" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">0</text>
+  <rect x="412" y="419" width="1" height="28" fill="#e2e8f0"/>
+  <text x="430" y="438" font-family="system-ui,sans-serif" font-size="18" fill="#475569" text-anchor="middle">+</text>
+  <text x="454" y="436" font-family="system-ui,sans-serif" font-size="11" fill="#94a3b8">min</text>
+
+  <!-- Buttons -->
+  <rect x="32" y="456" width="78" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="71" y="479" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Reset</text>
+  <rect x="120" y="456" width="88" height="36" rx="8" fill="#334155"/>
+  <text x="164" y="479" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">Preview</text>
+  <rect x="218" y="456" width="270" height="36" rx="8" fill="#2563eb"/>
+  <text x="353" y="479" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">Save</text>
+</svg>
