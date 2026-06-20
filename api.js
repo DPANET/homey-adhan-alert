@@ -28,7 +28,10 @@ module.exports = {
     const days   = Math.min(Math.max(parseInt(query.days) || 1, 1), 7);
     const loc    = homey.settings.get('location')    || {};
     const calc   = homey.settings.get('calculation') || {};
-    const adj    = homey.settings.get('adjustments') || {};
+    // Allow caller to pass unsaved adjustments via ?adj=JSON (e.g. Preview button)
+    const adj    = query.adj
+      ? (() => { try { return JSON.parse(query.adj); } catch (_) { return {}; } })()
+      : (homey.settings.get('adjustments') || {});
 
     const lat = loc.useHomeyLoc !== false
       ? homey.geolocation.getLatitude()
@@ -165,10 +168,18 @@ module.exports = {
 
   // POST /testAudio
   async testAudio({ homey, body }) {
-    const zones = homey.settings.get('zones') || [];
-    const zone  = zones.find(z => z.id === body.zoneId);
-    if (!zone?.speakerId) throw new Error('Zone or speaker not configured');
-    await homey.app.audioRouter._setVolume(zone.speakerId, 50);
+    const groups = homey.settings.get('speakerGroups') || [];
+    const group  = groups.find(g => g.id === body.groupId);
+    if (!group?.speakers?.length) throw new Error('Speaker group has no speakers configured');
+    const prayerName  = body.prayer || 'Fajr';
+    const prayerAudio = homey.settings.get('prayerAudio') || {};
+    const audioConfig = homey.settings.get('audioConfig')  || {};
+    const pCfg        = prayerAudio[prayerName] || {};
+    for (const speaker of group.speakers) {
+      if (speaker.speakerId) {
+        await homey.app.audioRouter._dispatchToGroup(group, speaker, prayerName, pCfg, audioConfig);
+      }
+    }
     return { ok: true };
   },
 

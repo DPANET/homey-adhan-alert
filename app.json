@@ -1,0 +1,567 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "com.dpanet.adhan-alert",
+  "version": "1.0.0",
+  "compatibility": ">=8.1.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Adhan Alert"
+  },
+  "description": {
+    "en": "Islamic audio hub with prayer times and Flow triggers"
+  },
+  "category": [
+    "tools"
+  ],
+  "tags": {
+    "en": [
+      "prayer",
+      "adhan",
+      "quran",
+      "islamic",
+      "fajr",
+      "isha",
+      "asr",
+      "maghrib",
+      "dhuhr"
+    ]
+  },
+  "permissions": [
+    "homey:manager:geolocation",
+    "homey:manager:api"
+  ],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "dpanet",
+    "email": "dpanet@gmail.com"
+  },
+  "api": {
+    "previewTimes": {
+      "method": "GET",
+      "path": "/previewTimes"
+    },
+    "searchCity": {
+      "method": "GET",
+      "path": "/searchCity"
+    },
+    "getSpeakers": {
+      "method": "GET",
+      "path": "/speakers"
+    },
+    "getLocation": {
+      "method": "GET",
+      "path": "/location"
+    },
+    "getReciters": {
+      "method": "GET",
+      "path": "/reciters"
+    },
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "testAudio": {
+      "method": "POST",
+      "path": "/testAudio"
+    },
+    "reschedule": {
+      "method": "POST",
+      "path": "/reschedule"
+    },
+    "stopAudio": {
+      "method": "POST",
+      "path": "/stopAudio"
+    },
+    "widgetData": {
+      "method": "GET",
+      "path": "/widgetData"
+    }
+  },
+  "flow": {
+    "triggers": [
+      {
+        "id": "audio_requested",
+        "title": {
+          "en": "Audio playback requested"
+        },
+        "hint": {
+          "en": "Fires when the hub wants to play adhan/Quran on a zone. Create one Flow per zone: filter on the Zone tag, then add your speaker app's 'play a URL/stream' action using the Audio URL tag."
+        },
+        "tokens": [
+          {
+            "name": "zone_name",
+            "type": "string",
+            "title": {
+              "en": "Zone"
+            },
+            "example": {
+              "en": "Living Room"
+            }
+          },
+          {
+            "name": "speaker_id",
+            "type": "string",
+            "title": {
+              "en": "Speaker ID"
+            },
+            "example": {
+              "en": "abcd-1234"
+            }
+          },
+          {
+            "name": "content_type",
+            "type": "string",
+            "title": {
+              "en": "Content type"
+            },
+            "example": {
+              "en": "Full adhan"
+            }
+          },
+          {
+            "name": "audio_url",
+            "type": "string",
+            "title": {
+              "en": "Audio URL"
+            },
+            "example": {
+              "en": "https://www.islamcan.com/audio/adhan/azan1.mp3"
+            }
+          },
+          {
+            "name": "prayer_name",
+            "type": "string",
+            "title": {
+              "en": "Prayer"
+            },
+            "example": {
+              "en": "Fajr"
+            }
+          },
+          {
+            "name": "volume",
+            "type": "number",
+            "title": {
+              "en": "Volume %"
+            },
+            "example": 70
+          }
+        ]
+      },
+      {
+        "id": "prayer_at",
+        "title": {
+          "en": "At prayer time"
+        },
+        "titleFormatted": {
+          "en": "At [[prayer]]"
+        },
+        "hint": {
+          "en": "Fires exactly at the prayer time. Use the Prayer Name and Alert Time tags in your Then cards."
+        },
+        "args": [
+          {
+            "name": "prayer",
+            "type": "dropdown",
+            "title": {
+              "en": "Prayer"
+            },
+            "values": [
+              {
+                "id": "Any",
+                "title": {
+                  "en": "Any prayer"
+                }
+              },
+              {
+                "id": "Fajr",
+                "title": {
+                  "en": "Fajr"
+                }
+              },
+              {
+                "id": "Sunrise",
+                "title": {
+                  "en": "Sunrise"
+                }
+              },
+              {
+                "id": "Dhuhr",
+                "title": {
+                  "en": "Dhuhr"
+                }
+              },
+              {
+                "id": "Asr",
+                "title": {
+                  "en": "Asr"
+                }
+              },
+              {
+                "id": "Maghrib",
+                "title": {
+                  "en": "Maghrib"
+                }
+              },
+              {
+                "id": "Isha",
+                "title": {
+                  "en": "Isha"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "prayer_name",
+            "type": "string",
+            "title": {
+              "en": "Prayer Name"
+            },
+            "example": {
+              "en": "Fajr"
+            }
+          },
+          {
+            "name": "alert_time",
+            "type": "string",
+            "title": {
+              "en": "Alert Time"
+            },
+            "example": {
+              "en": "05:38"
+            }
+          }
+        ]
+      },
+      {
+        "id": "prayer_before_after",
+        "title": {
+          "en": "Before or After Prayer"
+        },
+        "titleFormatted": {
+          "en": "[[afterBefore]] [[prayer]] by [[number]] [[durationType]]"
+        },
+        "hint": {
+          "en": "Fires before or after a prayer time. Use the Prayer Name and Alert Time tags in your Then cards."
+        },
+        "args": [
+          {
+            "name": "afterBefore",
+            "type": "dropdown",
+            "title": {
+              "en": "Before or after"
+            },
+            "values": [
+              {
+                "id": "Before",
+                "title": {
+                  "en": "Before"
+                }
+              },
+              {
+                "id": "After",
+                "title": {
+                  "en": "After"
+                }
+              }
+            ]
+          },
+          {
+            "name": "prayer",
+            "type": "dropdown",
+            "title": {
+              "en": "Prayer"
+            },
+            "values": [
+              {
+                "id": "Any",
+                "title": {
+                  "en": "Any prayer"
+                }
+              },
+              {
+                "id": "Fajr",
+                "title": {
+                  "en": "Fajr"
+                }
+              },
+              {
+                "id": "Sunrise",
+                "title": {
+                  "en": "Sunrise"
+                }
+              },
+              {
+                "id": "Dhuhr",
+                "title": {
+                  "en": "Dhuhr"
+                }
+              },
+              {
+                "id": "Asr",
+                "title": {
+                  "en": "Asr"
+                }
+              },
+              {
+                "id": "Maghrib",
+                "title": {
+                  "en": "Maghrib"
+                }
+              },
+              {
+                "id": "Isha",
+                "title": {
+                  "en": "Isha"
+                }
+              }
+            ]
+          },
+          {
+            "name": "number",
+            "type": "number",
+            "title": {
+              "en": "Number"
+            },
+            "placeholder": {
+              "en": "0"
+            },
+            "min": 0,
+            "max": 1440
+          },
+          {
+            "name": "durationType",
+            "type": "dropdown",
+            "title": {
+              "en": "Unit"
+            },
+            "values": [
+              {
+                "id": "seconds",
+                "title": {
+                  "en": "second(s)"
+                }
+              },
+              {
+                "id": "minutes",
+                "title": {
+                  "en": "minute(s)"
+                }
+              },
+              {
+                "id": "hours",
+                "title": {
+                  "en": "hour(s)"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "prayer_name",
+            "type": "string",
+            "title": {
+              "en": "Prayer Name"
+            },
+            "example": {
+              "en": "Fajr"
+            }
+          },
+          {
+            "name": "alert_time",
+            "type": "string",
+            "title": {
+              "en": "Alert Time"
+            },
+            "example": {
+              "en": "05:38"
+            }
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "is_laylah_al_qadr",
+        "title": {
+          "en": "It is Laylah Al-Qadr"
+        },
+        "titleFormatted": {
+          "en": "It !{{is|is not}} Laylah Al-Qadr (Night of Power)"
+        }
+      },
+      {
+        "id": "is_ramadan",
+        "title": {
+          "en": "It is Ramadan"
+        },
+        "titleFormatted": {
+          "en": "It !{{is|is not}} Ramadan"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "play_adhan_on_zone",
+        "title": {
+          "en": "Play Adhan on Zone"
+        },
+        "titleFormatted": {
+          "en": "Play [[adhanType]] adhan on [[zone]]"
+        },
+        "args": [
+          {
+            "name": "zone",
+            "type": "autocomplete",
+            "title": {
+              "en": "Zone"
+            },
+            "placeholder": {
+              "en": "Search zones…"
+            }
+          },
+          {
+            "name": "adhanType",
+            "type": "dropdown",
+            "title": {
+              "en": "Adhan type"
+            },
+            "values": [
+              {
+                "id": "Full adhan",
+                "title": {
+                  "en": "Full adhan"
+                }
+              },
+              {
+                "id": "Short adhan",
+                "title": {
+                  "en": "Short adhan"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "play_adhkar_on_zone",
+        "title": {
+          "en": "Play adhkar on zone"
+        },
+        "titleFormatted": {
+          "en": "Play [[adhkarType]] adhkar on [[zone]]"
+        },
+        "hint": {
+          "en": "Immediately plays the morning or evening adhkar playlist on the selected zone."
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "zone",
+            "title": {
+              "en": "Zone"
+            },
+            "placeholder": {
+              "en": "Select zone…"
+            }
+          },
+          {
+            "type": "dropdown",
+            "name": "adhkarType",
+            "title": {
+              "en": "Adhkar type"
+            },
+            "values": [
+              {
+                "id": "morning",
+                "label": {
+                  "en": "Morning adhkar"
+                }
+              },
+              {
+                "id": "evening",
+                "label": {
+                  "en": "Evening adhkar"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "play_quran_on_zone",
+        "title": {
+          "en": "Play Quran on Zone"
+        },
+        "titleFormatted": {
+          "en": "Play surah [[surahNumber]] by [[reciter]] on [[zone]]"
+        },
+        "args": [
+          {
+            "name": "zone",
+            "type": "autocomplete",
+            "title": {
+              "en": "Zone"
+            },
+            "placeholder": {
+              "en": "Search zones…"
+            }
+          },
+          {
+            "name": "surahNumber",
+            "type": "number",
+            "title": {
+              "en": "Surah number (1–114)"
+            },
+            "placeholder": {
+              "en": "1"
+            },
+            "min": 1,
+            "max": 114
+          },
+          {
+            "name": "reciter",
+            "type": "autocomplete",
+            "title": {
+              "en": "Reciter"
+            },
+            "placeholder": {
+              "en": "Search reciters…"
+            }
+          }
+        ]
+      },
+      {
+        "id": "stop_audio_on_zone",
+        "title": {
+          "en": "Stop audio on Zone"
+        },
+        "titleFormatted": {
+          "en": "Stop audio on [[zone]]"
+        },
+        "args": [
+          {
+            "name": "zone",
+            "type": "autocomplete",
+            "title": {
+              "en": "Zone"
+            },
+            "placeholder": {
+              "en": "Search zones…"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "prayer_at",
+  "title": { "en": "At prayer time" },
+  "titleFormatted": { "en": "At [[prayer]]" },
+  "hint": {
+    "en": "Fires exactly at the prayer time. Use the Prayer Name and Alert Time tags in your Then cards."
+  },
+  "args": [
+    {
+      "name": "prayer",
+      "type": "dropdown",
+      "title": { "en": "Prayer" },
+      "values": [
+        { "id": "Any",     "title": { "en": "Any prayer"  } },
+        { "id": "Fajr",    "title": { "en": "Fajr"        } },
+        { "id": "Sunrise", "title": { "en": "Sunrise"     } },
+        { "id": "Dhuhr",   "title": { "en": "Dhuhr"       } },
+        { "id": "Asr",     "title": { "en": "Asr"         } },
+        { "id": "Maghrib", "title": { "en": "Maghrib"     } },
+        { "id": "Isha",    "title": { "en": "Isha"        } }
+      ]
+    }
+  ],
+  "tokens": [
+    { "name": "prayer_name", "type": "string", "title": { "en": "Prayer Name" }, "example": { "en": "Fajr"  } },
+    { "name": "alert_time",  "type": "string", "title": { "en": "Alert Time"  }, "example": { "en": "05:38" } }
+  ]
+}

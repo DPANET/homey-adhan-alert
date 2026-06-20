@@ -20,12 +20,13 @@
       "type": "dropdown",
       "title": { "en": "Prayer" },
       "values": [
-        { "id": "Any",     "title": { "en": "Any prayer" } },
-        { "id": "Fajr",    "title": { "en": "Fajr"       } },
-        { "id": "Dhuhr",   "title": { "en": "Dhuhr"      } },
-        { "id": "Asr",     "title": { "en": "Asr"        } },
-        { "id": "Maghrib", "title": { "en": "Maghrib"    } },
-        { "id": "Isha",    "title": { "en": "Isha"       } }
+        { "id": "Any",     "title": { "en": "Any prayer"  } },
+        { "id": "Fajr",    "title": { "en": "Fajr"        } },
+        { "id": "Sunrise", "title": { "en": "Sunrise"     } },
+        { "id": "Dhuhr",   "title": { "en": "Dhuhr"       } },
+        { "id": "Asr",     "title": { "en": "Asr"         } },
+        { "id": "Maghrib", "title": { "en": "Maghrib"     } },
+        { "id": "Isha",    "title": { "en": "Isha"        } }
       ]
     },
     {

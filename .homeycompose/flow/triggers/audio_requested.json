@@ -10,6 +10,6 @@
     { "name": "content_type", "type": "string", "title": { "en": "Content type" }, "example": { "en": "Full adhan" } },
     { "name": "audio_url",    "type": "string", "title": { "en": "Audio URL" },    "example": { "en": "https://www.islamcan.com/audio/adhan/azan1.mp3" } },
     { "name": "prayer_name",  "type": "string", "title": { "en": "Prayer" },       "example": { "en": "Fajr" } },
-    { "name": "volume",       "type": "number", "title": { "en": "Volume %" },     "example": { "en": 70 } }
+    { "name": "volume",       "type": "number", "title": { "en": "Volume %" },     "example": 70 }
   ]
 }

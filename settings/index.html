@@ -26,22 +26,6 @@
       --radius:     12px;
       --radius-sm:  8px;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg:         #0F172A;
-        --card:       #1E293B;
-        --border:     #334155;
-        --border2:    #475569;
-        --text:       #F1F5F9;
-        --text2:      #94A3B8;
-        --text3:      #64748B;
-        --blue-lt:    #1e3a5f;
-        --danger-lt:  #7f1d1d;
-        --danger-txt: #fca5a5;
-        --success-lt: #14532d;
-        --success-txt:#86efac;
-      }
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -413,7 +397,7 @@
         <button class="tab-btn active" data-tab="prayer-times">Prayer times</button>
         <button class="tab-btn" data-tab="location">Location</button>
         <button class="tab-btn" data-tab="calculation">Calculation</button>
-        <button class="tab-btn" data-tab="zones">Zones &amp; audio</button>
+        <button class="tab-btn" data-tab="zones">Speaker groups</button>
         <button class="tab-btn" data-tab="prayer-audio">Per-prayer</button>
         <button class="tab-btn" data-tab="advanced">Advanced</button>
       </div>
@@ -629,12 +613,13 @@
   <!-- ========== TAB: ZONES ========== -->
   <div class="tab-panel" id="tab-zones">
     <div class="card">
-      <h2>Audio zones</h2>
-      <p class="hint">Each zone maps a speaker to a content type. Speakers are discovered from all Homey apps.</p>
+      <h2>Speaker groups</h2>
+      <p class="hint">Each group plays simultaneously on all its speakers. Rename groups freely — they appear by name in Flow autocomplete.</p>
       <div id="zones-list"></div>
-      <button class="btn btn-ghost btn-sm" id="btn-add-zone" style="margin-top:8px">+ Add zone</button>
+      <datalist id="surah-list"></datalist>
+      <button class="btn btn-ghost btn-sm" id="btn-add-zone" style="margin-top:8px">+ Add speaker group</button>
       <div style="margin-top:14px">
-        <button class="btn btn-primary btn-full" id="btn-save-zones">Save zones</button>
+        <button class="btn btn-primary btn-full" id="btn-save-zones">Save groups</button>
       </div>
       <div id="zones-status" class="info-bar" style="margin-top:10px"></div>
     </div>
@@ -854,16 +839,21 @@ document.getElementById('btn-save-adj').addEventListener('click', () => {
 
 // ─── 5-day preview (always visible, Preview button reloads) ──────────────────
 document.getElementById('btn-preview').addEventListener('click', () => {
-  loadPreview5Day();
+  // Build current unsaved adjustments from steppers and pass them inline
+  const adj = {};
+  ADJ_PRAYERS.forEach(p => { adj[p] = parseInt(val('adj-' + p)) || 0; });
+  loadPreview5Day(adj);
   showStatus('adj-status', 'Preview refreshed', 'info');
 });
 
-function loadPreview5Day() {
+function loadPreview5Day(adjOverride) {
   const PRAYER_LABELS = [
     ['Fajr','Fajr'],['Sunrise','Sunrise'],['Dhuhr','Dhuhr'],
     ['Asr','Asr'],['Maghrib','Maghrib'],['Isha','Isha'],
   ];
-  Homey.api('GET', '/previewTimes?days=5', null, (err, data) => {
+  let url = '/previewTimes?days=5';
+  if (adjOverride) url += '&adj=' + encodeURIComponent(JSON.stringify(adjOverride));
+  Homey.api('GET', url, null, (err, data) => {
     if (err || !Array.isArray(data)) return;
     document.getElementById('preview-body').innerHTML = data.map((day, i) => `
       <div class="preview-day${i === 0 ? ' today' : ''}">
@@ -903,7 +893,10 @@ document.getElementById('btn-save-location').addEventListener('click', () => {
   Homey.set('location', data, err => {
     if (err) return showStatus('save-status', 'Error: ' + err.message, 'error');
     showStatus('save-status', 'Location saved!', 'success');
-    loadPrayerTimes();
+    Homey.api('POST', '/reschedule', {}, () => {
+      loadPrayerTimes();
+      loadPreview5Day();
+    });
   });
 });
 
@@ -981,84 +974,195 @@ document.getElementById('btn-save-calc').addEventListener('click', () => {
   });
 });
 
-// ─── Zones tab ────────────────────────────────────────────────────────────────
-const CONTENT_TYPES = ['Full adhan','Short adhan','Quran recitation','Morning adhkar','Evening adhkar','Silent (Flow only)'];
-let _zones = [];
+// ─── Speaker groups tab ───────────────────────────────────────────────────────
+const SURAHS = ['','Al-Fatiha','Al-Baqarah','Ali Imran','An-Nisa','Al-Maidah','Al-Anam','Al-Araf','Al-Anfal','At-Tawbah','Yunus','Hud','Yusuf','Ar-Rad','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahf','Maryam','Ta-Ha','Al-Anbiya','Al-Hajj','Al-Muminun','An-Nur','Al-Furqan','Ash-Shuara','An-Naml','Al-Qasas','Al-Ankabut','Ar-Rum','Luqman','As-Sajdah','Al-Ahzab','Saba','Fatir','Ya-Sin','As-Saffat','Sad','Az-Zumar','Ghafir','Fussilat','Ash-Shura','Az-Zukhruf','Ad-Dukhan','Al-Jathiyah','Al-Ahqaf','Muhammad','Al-Fath','Al-Hujurat','Qaf','Adh-Dhariyat','At-Tur','An-Najm','Al-Qamar','Ar-Rahman','Al-Waqiah','Al-Hadid','Al-Mujadila','Al-Hashr','Al-Mumtahanah','As-Saf','Al-Jumuah','Al-Munafiqun','At-Taghabun','At-Talaq','At-Tahrim','Al-Mulk','Al-Qalam','Al-Haqqah','Al-Maarij','Nuh','Al-Jinn','Al-Muzzammil','Al-Muddaththir','Al-Qiyamah','Al-Insan','Al-Mursalat','An-Naba','An-Naziat','Abasa','At-Takwir','Al-Infitar','Al-Mutaffifin','Al-Inshiqaq','Al-Buruj','At-Tariq','Al-Ala','Al-Ghashiyah','Al-Fajr','Al-Balad','Ash-Shams','Al-Layl','Ad-Duha','Ash-Sharh','At-Tin','Al-Alaq','Al-Qadr','Al-Bayyinah','Az-Zalzalah','Al-Adiyat','Al-Qariah','At-Takathur','Al-Asr','Al-Humazah','Al-Fil','Quraysh','Al-Maun','Al-Kawthar','Al-Kafirun','An-Nasr','Al-Masad','Al-Ikhlas','Al-Falaq','An-Nas'];
+const CONTENT_TYPES = [
+  {v:'Full adhan',l:'Full adhan'},{v:'Short adhan',l:'Short adhan'},
+  {v:'Quran recitation',l:'Quran'},{v:'Morning adhkar',l:'Adhkar AM'},
+  {v:'Evening adhkar',l:'Adhkar PM'},{v:'Custom URL',l:'Custom URL'},
+  {v:'Silent (Flow only)',l:'Silent'},
+];
+let _groups = [];
+(function() {
+  const dl = document.getElementById('surah-list');
+  if (dl) SURAHS.forEach((n, i) => { if (i) { const o = document.createElement('option'); o.value = i + ' – ' + n; dl.appendChild(o); } });
+})();
 
-function renderZones() {
+function surahLabel(n) { n = parseInt(n)||1; return SURAHS[n] ? n+' – '+SURAHS[n] : String(n); }
+
+function renderGroups() {
   const container = document.getElementById('zones-list');
   container.innerHTML = '';
-  _zones.forEach((zone, i) => {
+  _groups.forEach((group, i) => {
+    const isOpen = group._open !== false;
+    const ct = group.contentType || 'Full adhan';
     const div = document.createElement('div');
     div.className = 'zone-item';
+    div.style.marginBottom = '10px';
+
+    const speakerRows = (group.speakers || []).map((sp, si) => `
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">
+        <select style="flex:1;font-size:14px;padding:9px 10px;border:1px solid var(--border);border-radius:6px;background:var(--card)"
+          data-gidx="${i}" data-sidx="${si}" data-field="speakerId">
+          <option value="">— select speaker —</option>
+          ${_speakers.map(s=>`<option value="${s.id}" ${sp.speakerId===s.id?'selected':''}>${escHtml(s.name)}</option>`).join('')}
+        </select>
+        <button type="button" onclick="removeSpeaker(${i},${si})"
+          style="flex-shrink:0;width:38px;height:38px;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer;font-size:15px;color:var(--text2)">✕</button>
+      </div>`).join('');
+
+    const ctChips = CONTENT_TYPES.map(({v,l}) => {
+      const on = ct === v;
+      return `<button type="button" onclick="setContentType(${i},'${v}')"
+        style="padding:8px 14px;border-radius:20px;font-size:13px;cursor:pointer;white-space:nowrap;
+               border:1px solid ${on?'#93c5fd':'var(--border)'};
+               background:${on?'var(--blue-lt)':'var(--card)'};
+               color:${on?'var(--blue-dk)':'var(--text2)'}">${escHtml(l)}</button>`;
+    }).join('');
+
+    const surahSection = ct === 'Quran recitation' ? `
+      <div style="margin-top:12px">
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px">Surah</div>
+        <input type="text" list="surah-list" value="${escHtml(surahLabel(group.surahNumber||1))}"
+          placeholder="Search by name or number…" data-gidx="${i}" data-field="surahSearch"
+          style="width:100%;padding:10px 12px;font-size:14px;border:1px solid #93c5fd;border-radius:8px;background:var(--blue-lt);color:var(--blue-dk)" />
+      </div>` : '';
+
+    const urlSection = ct === 'Custom URL' ? `
+      <div style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <span style="font-size:12px;font-weight:600;color:var(--text2)">MP3 URL</span>
+          <span style="font-size:11px;color:var(--text3)">must be publicly accessible</span>
+        </div>
+        <input type="url" value="${escHtml(group.customUrl||'')}" placeholder="https://example.com/adhan.mp3"
+          data-gidx="${i}" data-field="customUrl"
+          style="width:100%;padding:10px 12px;font-size:13px;border:1px solid var(--border);border-radius:8px" />
+      </div>` : '';
+
     div.innerHTML = `
-      <div class="zone-header">
-        <strong>Zone ${i+1}: <input type="text" class="zone-name-input" value="${escHtml(zone.name||'')}" data-idx="${i}" data-field="name" /></strong>
-        <label class="toggle" title="Enable zone">
-          <input type="checkbox" ${zone.enabled?'checked':''} data-idx="${i}" data-field="enabled" />
+      <div class="zone-header" onclick="toggleGroup(${i})" style="cursor:pointer;-webkit-user-select:none;user-select:none">
+        <input type="text" class="zone-name-input" value="${escHtml(group.name||'')}" placeholder="Group name"
+          data-gidx="${i}" data-field="name" style="font-weight:600;flex:1;cursor:text"
+          onclick="event.stopPropagation()" />
+        <label class="toggle" onclick="event.stopPropagation()" style="flex-shrink:0">
+          <input type="checkbox" ${group.enabled!==false?'checked':''} data-gidx="${i}" data-field="enabled" />
           <span class="toggle-slider"></span>
         </label>
+        <span style="font-size:20px;color:var(--text3);line-height:1;flex-shrink:0;
+          transform:rotate(${isOpen?'180':'0'}deg);transition:transform .2s;display:inline-block">&#8964;</span>
       </div>
-      <div class="field-row">
-        <div class="field">
-          <label>Speaker</label>
-          <select data-idx="${i}" data-field="speakerId">
-            <option value="">— select —</option>
-            ${_speakers.map(s=>`<option value="${s.id}" ${zone.speakerId===s.id?'selected':''}>${escHtml(s.name)}</option>`).join('')}
-          </select>
+
+      <div style="${isOpen?'':'display:none'}">
+        <div style="padding:12px 14px 14px">
+
+          <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px">Speakers</div>
+          <div>${speakerRows||'<div style="font-size:13px;color:var(--text3);padding:4px 0">No speakers yet</div>'}</div>
+          <button type="button" onclick="addSpeaker(${i})"
+            style="display:flex;align-items:center;gap:5px;padding:8px 0;font-size:13px;color:var(--blue);background:none;border:none;cursor:pointer;margin-top:4px">
+            ＋ Add speaker
+          </button>
+
+          <div style="border-top:1px solid var(--border);margin:12px 0"></div>
+
+          <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">Content type</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">${ctChips}</div>
+          ${surahSection}
+          ${urlSection}
+
+          <div style="border-top:1px solid var(--border);margin:12px 0"></div>
+
+          <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px">Volume %</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <label class="toggle" style="flex-shrink:0">
+              <input type="checkbox" ${group.volume!=null?'checked':''} data-gidx="${i}" data-field="volumeEnabled" />
+              <span class="toggle-slider"></span>
+            </label>
+            <input type="number" min="0" max="100" value="${group.volume??70}" data-gidx="${i}" data-field="volume"
+              style="width:72px;${group.volume==null?'display:none':''}" />
+            <span data-vol-hint="${i}" style="font-size:13px;color:var(--text2);${group.volume!=null?'display:none':''}">Keep current</span>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button type="button" onclick="testGroup(${i})"
+              style="flex:1;padding:11px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:var(--card);cursor:pointer;color:var(--text)">
+              ▶ Test
+            </button>
+            <button type="button" onclick="removeGroup(${i})"
+              style="padding:11px 16px;border:1px solid var(--danger);border-radius:8px;font-size:14px;background:var(--card);cursor:pointer;color:var(--danger)">
+              Remove
+            </button>
+          </div>
+
         </div>
-        <div class="field">
-          <label>Content type</label>
-          <select data-idx="${i}" data-field="contentType">
-            ${CONTENT_TYPES.map(ct=>`<option value="${ct}" ${zone.contentType===ct?'selected':''}>${ct}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field" style="max-width:90px">
-          <label>Volume %</label>
-          <input type="number" min="0" max="100" value="${zone.volume??70}" data-idx="${i}" data-field="volume" />
-        </div>
-        <div class="field" style="max-width:80px;${zone.contentType!=='Quran recitation'?'display:none;':''}" data-surah-field="${i}">
-          <label>Surah #</label>
-          <input type="number" min="1" max="114" value="${zone.surahNumber||1}" data-idx="${i}" data-field="surahNumber" />
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-        <button class="btn btn-ghost btn-sm" onclick="testZone(${i})">Test audio</button>
-        <button class="btn btn-danger btn-sm" onclick="removeZone(${i})">Remove</button>
       </div>`;
     container.appendChild(div);
   });
-  container.querySelectorAll('input,select').forEach(el => {
+
+  container.querySelectorAll('input[data-gidx],select[data-gidx]').forEach(el => {
     el.addEventListener('change', e => {
-      const idx   = parseInt(e.target.dataset.idx);
+      const gi = parseInt(e.target.dataset.gidx);
+      const si = e.target.dataset.sidx !== undefined ? parseInt(e.target.dataset.sidx) : null;
       const field = e.target.dataset.field;
-      if (isNaN(idx) || !field) return;
+      if (isNaN(gi) || !field) return;
       let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-      if (field === 'volume' || field === 'surahNumber') v = parseInt(v) || 0;
-      _zones[idx][field] = v;
-      if (field === 'contentType') renderZones();
+      if (field === 'surahSearch') { const m = v.match(/^(\d+)/); _groups[gi].surahNumber = m ? parseInt(m[1]) : 1; return; }
+      if (field === 'volume') v = e.target.value === '' ? null : (parseInt(v) || null);
+      if (si !== null) {
+        if (field === 'speakerId') {
+          const opt = e.target.options[e.target.selectedIndex];
+          _groups[gi].speakers[si] = { speakerId: v, speakerName: opt?.text || '' };
+        }
+      } else if (field === 'volumeEnabled') {
+        _groups[gi].volume = v ? 70 : null;
+        const wrap = e.target.closest('div[style*="display:flex"]');
+        if (wrap) {
+          const num = wrap.querySelector('input[type="number"]');
+          const hint = wrap.querySelector('[data-vol-hint]');
+          if (num) { num.style.display = v ? '' : 'none'; if (v) num.value = 70; }
+          if (hint) hint.style.display = v ? 'none' : '';
+        }
+      } else {
+        _groups[gi][field] = v;
+      }
+    });
+    el.addEventListener('input', e => {
+      if (e.target.dataset.field === 'surahSearch') {
+        const gi = parseInt(e.target.dataset.gidx);
+        const m = e.target.value.match(/^(\d+)/);
+        if (m && _groups[gi]) _groups[gi].surahNumber = parseInt(m[1]);
+      }
     });
   });
 }
 
-window.removeZone = function(i) { _zones.splice(i,1); renderZones(); };
-window.testZone   = function(i) {
-  const zone = _zones[i];
-  if (!zone?.id) return showStatus('zones-status','Save zones first, then test.','error');
-  Homey.api('POST','/testAudio',{zoneId:zone.id},(err)=>{
-    if (err) showStatus('zones-status','Error: '+err.message,'error');
-    else     showStatus('zones-status','Test audio sent!','success');
+window.toggleGroup    = function(i) { _groups[i]._open = _groups[i]._open === false; renderGroups(); };
+window.setContentType = function(i, ct) { _groups[i].contentType = ct; renderGroups(); };
+window.addSpeaker     = function(i) {
+  if (!_groups[i].speakers) _groups[i].speakers = [];
+  _groups[i].speakers.push({ speakerId: '', speakerName: '' });
+  renderGroups();
+};
+window.removeSpeaker = function(i, si) { _groups[i].speakers.splice(si, 1); renderGroups(); };
+window.removeGroup   = function(i) { _groups.splice(i, 1); renderGroups(); };
+window.testGroup     = function(i) {
+  const group = _groups[i];
+  if (!group?.id) return showStatus('zones-status', 'Save first, then test.', 'error');
+  if (!group.speakers?.some(s => s.speakerId)) return showStatus('zones-status', 'Add at least one speaker first.', 'error');
+  Homey.api('POST', '/testAudio', { groupId: group.id }, err => {
+    if (err) showStatus('zones-status', 'Error: ' + err.message, 'error');
+    else     showStatus('zones-status', 'Test sent to all speakers in group!', 'success');
   });
 };
 document.getElementById('btn-add-zone').addEventListener('click', () => {
-  _zones.push({id:'zone_'+Date.now(),name:'Zone '+(_zones.length+1),speakerId:'',
-    speakerName:'',contentType:'Full adhan',surahNumber:67,volume:70,enabled:true});
-  renderZones();
+  _groups.push({ id: 'group_' + Date.now(), name: 'Speaker group ' + (_groups.length + 1),
+    speakers: [], contentType: 'Full adhan', surahNumber: 1, customUrl: '', volume: null, enabled: true, _open: true });
+  renderGroups();
 });
 document.getElementById('btn-save-zones').addEventListener('click', () => {
-  Homey.set('zones',_zones,err=>{
-    if (err) return showStatus('zones-status','Error: '+err.message,'error');
-    showStatus('zones-status','Zones saved!','success');
+  const toSave = _groups.map(({ _open, ...g }) => g);
+  Homey.set('speakerGroups', toSave, err => {
+    if (err) return showStatus('zones-status', 'Error: ' + err.message, 'error');
+    showStatus('zones-status', 'Speaker groups saved!', 'success');
   });
 });
 
@@ -1174,11 +1278,23 @@ function onHomeyReady(Homey) {
     }
   });
 
-  Homey.get('zones', (err, zones) => {
-    _zones = zones || [];
-    Homey.api('GET', '/speakers', null, (err2, speakers) => {
-      _speakers = speakers || [];
-      renderZones();
+  Homey.api('GET', '/speakers', null, (err, speakers) => {
+    _speakers = speakers || [];
+    Homey.get('speakerGroups', (err2, groups) => {
+      if (groups && groups.length) {
+        _groups = groups;
+      } else {
+        // migrate old zones format on first load
+        Homey.get('zones', (err3, zones) => {
+          _groups = (zones || []).map(z => ({
+            id: z.id, name: z.name, enabled: z.enabled !== false,
+            speakers: z.speakerId ? [{ speakerId: z.speakerId, speakerName: z.speakerName || '' }] : [],
+            contentType: z.contentType || 'Full adhan',
+            volume: z.volume ?? 70, surahNumber: z.surahNumber || 1,
+          }));
+        });
+      }
+      renderGroups();
     });
   });
 
